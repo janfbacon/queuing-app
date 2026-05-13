@@ -1,0 +1,48 @@
+<div class="dashboard">
+    <div class="container">
+        <h1>Dashboard</h1>
+        
+        <!-- Top Restaurants Section -->
+        <div class="dashboard-section">
+            <h2 class="section-title">⭐ Top Rated Restaurants</h2>
+            <div class="top-restaurants">
+                <div class="top-restaurant-card" ng-repeat="restaurant in topRestaurants">
+                    <div class="restaurant-image-wrapper">
+                        <img ng-src="{{ restaurant.image }}" alt="{{ restaurant.name }}" class="restaurant-image" />
+                        <div class="rank-badge">#{{ $index + 1 }}</div>
+                    </div>
+                    <div class="restaurant-card-content">
+                        <div class="restaurant-name">{{ restaurant.name }}</div>
+                        <div class="restaurant-info">{{ restaurant.cuisine }}</div>
+                        <div class="restaurant-rating">
+                            <span class="stars">{{ getStars(restaurant.rating) }}</span>
+                            <span>{{ restaurant.rating }}</span>
+                        </div>
+                        <div class="restaurant-info">{{ restaurant.address }}</div>
+                        <div class="status-badge" 
+                             ng-class="{'status-open': restaurant.isOpen, 'status-closed': !restaurant.isOpen}">
+                            {{ restaurant.isOpen ? 'Open Now' : 'Closed' }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Events Section -->
+        <div class="dashboard-section">
+            <h2 class="section-title">🎉 Current Events & Specials</h2>
+            <div class="events-list">
+                <div class="event-card" ng-repeat="event in events">
+                    <div class="event-badge">{{ event.type === 'buffet' ? 'BUFFET' : 'DISCOUNT' }}</div>
+                    <div class="event-title">{{ event.title }}</div>
+                    <div class="event-restaurant">📍 {{ event.restaurantName }}</div>
+                    <div class="event-description">{{ event.description }}</div>
+                    <div class="event-discount" ng-if="event.discount">{{ event.discount }}</div>
+                    <div class="event-description" style="margin-top: 0.5rem; font-size: 0.875rem;">
+                        Valid until {{ event.endDate | date:'shortDate' }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

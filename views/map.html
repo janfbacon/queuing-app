@@ -1,0 +1,116 @@
+<div class="container">
+    <div class="map-container">
+        <h2>Select Your Location</h2>
+        <p>Click on the map to set your location, or use your current location.</p>
+        
+        <div class="location-controls">
+            <button class="btn btn-primary" ng-click="confirmLocation()" ng-disabled="!userLocation || isLocationConfirmed">
+                {{ isLocationConfirmed ? 'Location Confirmed ✓' : 'Confirm Location' }}
+            </button>
+            <button class="btn btn-secondary" ng-click="resetLocation()" ng-if="isLocationConfirmed">
+                Change Location
+            </button>
+            <div class="location-info" ng-if="userLocation">
+                <strong>Selected Location:</strong> 
+                {{ userLocation.lat.toFixed(4) }}, {{ userLocation.lng.toFixed(4) }}
+            </div>
+        </div>
+
+        <div class="map-wrapper">
+            <div id="map"></div>
+        </div>
+    </div>
+
+    <div ng-if="isLocationConfirmed && restaurants.length > 0">
+        <h2>Nearby Restaurants</h2>
+        <div class="restaurants-list">
+            <div class="restaurant-card" 
+                 ng-class="{'closed': !restaurant.isOpen}"
+                 ng-repeat="restaurant in restaurants"
+                 ng-click="selectRestaurant(restaurant)">
+                <div class="restaurant-header">
+                    <div class="restaurant-name">{{ restaurant.name }}</div>
+                    <span class="status-badge" 
+                          ng-class="{'status-open': restaurant.isOpen, 'status-closed': !restaurant.isOpen}">
+                        {{ restaurant.isOpen ? 'Open' : 'Closed' }}
+                    </span>
+                </div>
+                <div class="restaurant-info">{{ restaurant.cuisine }}</div>
+                <div class="restaurant-info">{{ restaurant.address }}</div>
+                <div class="restaurant-info" ng-if="restaurant.distance">
+                    📍 {{ formatDistance(restaurant.distance) }} away
+                </div>
+                <div class="restaurant-rating">
+                    <span class="stars">{{ getStars(restaurant.rating) }}</span>
+                    <span>{{ restaurant.rating }}</span>
+                </div>
+                <div class="restaurant-info">{{ restaurant.openingHours }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div ng-if="isLocationConfirmed && restaurants.length === 0" class="loading">
+        <p>No restaurants found near your location.</p>
+    </div>
+</div>
+
+<!-- Booking Modal -->
+<div class="modal-overlay" ng-if="showBookingModal" ng-click="closeBookingModal()">
+    <div class="modal-content" ng-click="$event.stopPropagation()">
+        <button class="modal-close" ng-click="closeBookingModal()">&times;</button>
+        
+        <h2>Book a Table</h2>
+        
+        <div ng-if="upcomingReservation" class="alert alert-warning">
+            <strong>You already have a reservation!</strong><br>
+            Date: {{ upcomingReservation.date | date:'medium' }}<br>
+            Time: {{ upcomingReservation.time }}<br>
+            Guests: {{ upcomingReservation.guests }}
+        </div>
+
+        <div ng-if="selectedRestaurant && !upcomingReservation">
+            <h3>{{ selectedRestaurant.name }}</h3>
+            <p>{{ selectedRestaurant.address }}</p>
+            <p>{{ selectedRestaurant.cuisine }} • {{ getStars(selectedRestaurant.rating) }} {{ selectedRestaurant.rating }}</p>
+            
+            <form ng-submit="submitBooking()">
+                <div class="form-group">
+                    <label for="booking-date">Date</label>
+                    <input type="date" 
+                           id="booking-date" 
+                           ng-model="bookingData.date" 
+                           required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="booking-time">Time</label>
+                    <input type="time" 
+                           id="booking-time" 
+                           ng-model="bookingData.time" 
+                           required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="booking-guests">Number of Guests</label>
+                    <select id="booking-guests" ng-model="bookingData.guests" required>
+                        <option value="1">1 Guest</option>
+                        <option value="2">2 Guests</option>
+                        <option value="3">3 Guests</option>
+                        <option value="4">4 Guests</option>
+                        <option value="5">5 Guests</option>
+                        <option value="6">6+ Guests</option>
+                    </select>
+                </div>
+                
+                <div style="display: flex; gap: 1rem;">
+                    <button type="submit" class="btn btn-success" style="flex: 1;">
+                        Confirm Booking
+                    </button>
+                    <button type="button" class="btn btn-secondary" ng-click="closeBookingModal()">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
